@@ -172,3 +172,8 @@ main.hasimg .ms-cats button{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .ms-it .tx small{font-size:9.5px}
 .ms-it .bar{height:26px}
 .ms-empty{font-size:11.5px}
+/* 見出しの絵文字を文字の左横に */
+.ptitle{display:flex;align-items:center;gap:14px;padding-top:22px}
+.ptitle .page-icon{margin-top:0;font-size:42px}
+.ptitle h1.title{margin:0}
+.ptitle+.lead{margin-top:6px}

@@ -33,6 +33,11 @@ rep("e.classList.contains('greet')", "e.classList.contains('greet')||e.classList
 rep("({home:pHome,today:pToday,memo:pMemo,calendar:pCal,cat:pCat})[route.v]();applyBg();renderWidgets();enify(document.body)}",
     "document.body.classList.toggle('ms-home',route.v==='home');({home:pHome,today:pToday,memo:pMemo,calendar:pCal,cat:pCat,status:pStatus})[route.v]();applyBg();renderWidgets();enify(document.body);msStatusTabs();msFit()}")
 
+# ページの見出しの絵文字を文字の左横に
+rep('<div class="page-icon">☀️</div><h1 class="title en" style="font-size:40px">Today</h1>', '<div class="ptitle"><div class="page-icon">☀️</div><h1 class="title en" style="font-size:40px">Today</h1></div>')
+rep("    ${c.icon?`<div class=\"page-icon\" onclick=\"editCat(", "    <div class=\"ptitle\">${c.icon?`<div class=\"page-icon\" onclick=\"editCat(")
+rep("'<div style=\"height:28px\"></div>'}", "''}")
+rep("</h1>\n    <p class=\"lead\">${ts.filter(t=>t.status==='done').length}", "</h1></div>\n    <p class=\"lead\">${ts.filter(t=>t.status==='done').length}")
 rep('</style>\n</head>', (here / 'myspace.css').read_text(encoding='utf-8') + '\n</style>\n</head>')
 # 同じ名前の関数は後に書いた方が使われる（pHome を差し替え）
 rep('\nfunction $(s){return document.querySelector(s)}', '\n' + (here / 'myspace.js').read_text(encoding='utf-8') + '\nfunction $(s){return document.querySelector(s)}')

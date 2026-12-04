@@ -612,6 +612,11 @@ main.hasimg .ms-cats button{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .ms-it .tx small{font-size:9.5px}
 .ms-it .bar{height:26px}
 .ms-empty{font-size:11.5px}
+/* 見出しの絵文字を文字の左横に */
+.ptitle{display:flex;align-items:center;gap:14px;padding-top:22px}
+.ptitle .page-icon{margin-top:0;font-size:42px}
+.ptitle h1.title{margin:0}
+.ptitle+.lead{margin-top:6px}
 
 </style>
 </head>
@@ -1030,7 +1035,7 @@ function pToday(){
   const ts=S.tasks.filter(t=>t.status!=='done'&&t.due&&t.due<=today()).sort((a,b)=>a.due.localeCompare(b.due));
   const done=S.tasks.filter(t=>t.status==='done'&&t.due===today());
   $('#main').innerHTML=`${heroHTML(pobj('today'))}<div class="page">
-    <div class="page-icon">☀️</div><h1 class="title en" style="font-size:40px">Today</h1>
+    <div class="ptitle"><div class="page-icon">☀️</div><h1 class="title en" style="font-size:40px">Today</h1></div>
     <p class="lead">今日が期限のタスクと、期限切れのタスク</p>
     ${listHTML(ts,'今日やるべきタスクはありません 🎉')}
     ${done.length?`<div class="section-h"><h2>完了したもの</h2></div>${listHTML(done)}`:''}
@@ -1062,8 +1067,8 @@ function pCat(){
   const doneN=ts.filter(t=>t.status==='done').length,shown=c.hideDone?ts.filter(t=>t.status!=='done'):ts;
   $('#main').innerHTML=`${heroHTML(c)}
   <div class="page">
-    ${c.icon?`<div class="page-icon" onclick="editCat('${c.id}')">${c.icon}</div>`:'<div style="height:28px"></div>'}
-    <h1 class="title ${/^[\x00-\x7F]+$/.test(c.name)?'en':''}" style="font-size:${/^[\x00-\x7F]+$/.test(c.name)?'40px':''}" contenteditable="true" spellcheck="false" onblur="renameCat('${c.id}',this.textContent)">${esc(c.name)}</h1>
+    <div class="ptitle">${c.icon?`<div class="page-icon" onclick="editCat('${c.id}')">${c.icon}</div>`:''}
+    <h1 class="title ${/^[\x00-\x7F]+$/.test(c.name)?'en':''}" style="font-size:${/^[\x00-\x7F]+$/.test(c.name)?'40px':''}" contenteditable="true" spellcheck="false" onblur="renameCat('${c.id}',this.textContent)">${esc(c.name)}</h1></div>
     <p class="lead">${ts.filter(t=>t.status==='done').length} / ${ts.length} 完了 ・ <a href="#" class="link" onclick="editCat('${c.id}');return false">分類の設定</a></p>
     <div class="types">${c.types.length?`<button class="${typeFilter?'':'on'}" onclick="typeFilter='';render()">すべて</button>`:''}${c.types.map((ty,i)=>`<button class="${typeFilter===ty?'on':''}" onclick="${typeEdit?`openTypeEdit('${c.id}',${i})`:`typeFilter=cat('${c.id}').types[${i}];render()`}">${typeStyle(c,ty).ico?typeStyle(c,ty).ico+' ':''}${esc(ty)} ${typeEdit?'<span class="x" style="color:var(--accent)">✎</span>':`<span style="opacity:.6">${all.filter(t=>t.type===ty&&t.status!=='done').length||''}</span>`}</button>`).join('')}
       <button class="tadd" onclick="addType('${c.id}')">＋ 種類を追加</button>${c.types.length?`<button class="tadd" onclick="typeEdit=!typeEdit;render()">${typeEdit?'✓ 完了':'✎ 編集・削除'}</button>`:''}</div>
