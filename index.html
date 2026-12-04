@@ -240,6 +240,8 @@ aside.darkside,.tabbar.darkside{--text:#f2efe9;--sub:#c9c2b6;--line:rgba(255,255
 .types button.on{background:var(--accent);color:#fff}
 .types .tadd{background:transparent;box-shadow:none;border:1px dashed var(--line);color:var(--sub)}
 .types .x{color:var(--late);font-weight:700;margin-left:2px}
+.types .mv{display:inline-block;padding:0 7px;margin:0 2px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.types .mv:hover{background:var(--accent);color:#fff}
 .chip.type{background:rgba(127,155,189,.16);color:#5f7fa6}
 .gcals{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
 .gcals .gdot{width:14px;height:14px;border-radius:4px;padding:0;flex:none}
@@ -890,7 +892,7 @@ function pCat(){
     ${c.icon?`<div class="page-icon" onclick="editCat('${c.id}')">${c.icon}</div>`:'<div style="height:28px"></div>'}
     <h1 class="title ${/^[\x00-\x7F]+$/.test(c.name)?'en':''}" style="font-size:${/^[\x00-\x7F]+$/.test(c.name)?'40px':''}" contenteditable="true" spellcheck="false" onblur="renameCat('${c.id}',this.textContent)">${esc(c.name)}</h1>
     <p class="lead">${ts.filter(t=>t.status==='done').length} / ${ts.length} 完了 ・ <a href="#" class="link" onclick="editCat('${c.id}');return false">分類の設定</a></p>
-    <div class="types">${c.types.length?`<button class="${typeFilter?'':'on'}" onclick="typeFilter='';render()">すべて</button>`:''}${c.types.map((ty,i)=>`<button class="${typeFilter===ty?'on':''}" onclick="${typeEdit?`openTypeEdit('${c.id}',${i})`:`typeFilter=cat('${c.id}').types[${i}];render()`}">${typeStyle(c,ty).ico?typeStyle(c,ty).ico+' ':''}${esc(ty)} ${typeEdit?'<span class="x" style="color:var(--accent)">✎</span>':`<span style="opacity:.6">${all.filter(t=>t.type===ty&&t.status!=='done').length||''}</span>`}</button>`).join('')}
+    <div class="types">${c.types.length?`<button class="${typeFilter?'':'on'}" onclick="typeFilter='';render()">すべて</button>`:''}${c.types.map((ty,i)=>`<button class="${typeFilter===ty?'on':''}" onclick="${typeEdit?`openTypeEdit('${c.id}',${i})`:`typeFilter=cat('${c.id}').types[${i}];render()`}">${typeEdit&&i>0?`<span class="mv" title="左へ" onclick="event.stopPropagation();moveType('${c.id}',${i},-1)">‹</span>`:''}${typeStyle(c,ty).ico?typeStyle(c,ty).ico+' ':''}${esc(ty)} ${typeEdit?`<span class="x" style="color:var(--accent)">✎</span>${i<c.types.length-1?`<span class="mv" title="右へ" onclick="event.stopPropagation();moveType('${c.id}',${i},1)">›</span>`:''}`:`<span style="opacity:.6">${all.filter(t=>t.type===ty&&t.status!=='done').length||''}</span>`}</button>`).join('')}
       <button class="tadd" onclick="addType('${c.id}')">＋ 種類を追加</button>${c.types.length?`<button class="tadd" onclick="typeEdit=!typeEdit;render()">${typeEdit?'✓ 完了':'✎ 編集・削除'}</button>`:''}</div>
     <div class="vtabs">
       <button class="${c.view!=='board'?'on':''}" onclick="setView('${c.id}','table')">☰ すべてのタスク</button>
@@ -946,6 +948,8 @@ function statusSel(t){const [b,f,d]=STATUS_PILL[t.status]||['#eee','#555','#999'
 function typeSel(c,t){if(!c.types.length)return '';const st=t.type?typeStyle(c,t.type):null;
   return `<select class="tpill ${t.type?'':'none'}" style="${st?`background:${st.bg};color:${st.fg}`:''}" onchange="if(this.value==='__new'){addType('${c.id}','${t.id}')}else setField('${t.id}','type',this.value)">
     <option value="">${t.type?'（なし）':'＋ 選ぶ'}</option>${c.types.map(ty=>{const x=typeStyle(c,ty);return `<option value="${esc(ty)}" ${ty===t.type?'selected':''}>${x.ico?x.ico+' ':''}${esc(ty)}</option>`}).join('')}<option value="__new">＋ 新しい種類を追加…</option></select>`}
+/* 種類の並び順を入れ替える */
+function moveType(cid,i,d){const c=cat(cid),j=i+d;if(!c||j<0||j>=c.types.length)return;[c.types[i],c.types[j]]=[c.types[j],c.types[i]];save();render()}
 function addType(catId,taskId){const c=cat(catId);const v=(prompt('追加する種類の名前（例：研修）')||'').trim();
   if(!v){render();return}
   if(!c.types.includes(v))c.types.push(v);
