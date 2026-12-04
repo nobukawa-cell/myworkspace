@@ -75,24 +75,15 @@ function pHome(){
       <nav class="ms-menu">${menu.map(([v,en,ja])=>`<button class="${v==='home'?'on':''}" onclick="go('${v}')"><span>${en}<small>${ja}</small></span><span class="ar">›</span></button>`).join('')}
         <button onclick="toggleMenu(true)"><span>More<small>同期・バックアップ</small></span><span class="ar">›</span></button></nav>
     </section>
-    <section class="ms-sched"><div class="h"><b>Upcoming</b><small>近い予定</small></div><div id="mssched"></div></section>
+    <section class="ms-r">
+      <div class="ms-quick">
+        <button onclick="homeTask()"><span class="qi">✓</span><span><b>Task</b><small>タスクを追加</small></span><span class="qp">＋</span></button>
+        <button onclick="homeMemo()"><span class="qi">✎</span><span><b>Memo</b><small>サッとメモ</small></span><span class="qp">＋</span></button>
+      </div>
+      <div class="ms-sched"><div class="h"><b>Upcoming</b><small>近い予定</small></div><div id="mssched"></div></div>
+    </section>
     <div class="weather ms-wx noen" id="weather"><div class="msg">天気を読み込み中…</div></div>
-    <button class="ms-down" onclick="$('#msmore').scrollIntoView({behavior:'smooth'})">Scroll Down <span>⌄</span></button>
-  </div>
-  <div class="ms-more" id="msmore"><div class="page">
-    <div class="hquick">
-      <button class="qbtn" onclick="homeTask()"><span class="qi">✓</span><span><b>Task</b><small>タスクを追加</small></span><span class="qp">＋</span></button>
-      <button class="qbtn" onclick="homeMemo()"><span class="qi">📝</span><span><b>Memo</b><small>サッとメモ</small></span><span class="qp">＋</span></button>
-    </div>
-    <div class="gallery">
-      ${S.categories.map(c=>{const ts=tasksOf(c.id),dn=ts.filter(t=>t.status==='done').length,nx=ts.filter(t=>t.status!=='done');
-        return `<button class="gcard" onclick="go('cat','${c.id}')"><div class="cv" style="background:${bg(c.cover)} center/cover"></div>
-        <div class="bd"><div class="nm">${c.icon?`<span>${c.icon}</span>`:''}${esc(c.name)}</div>
-        <div class="bar"><i style="width:${ts.length?dn/ts.length*100:0}%"></i></div>
-        <div class="mini">${nx.length?`次：${esc(nx[0].title)}`:'すべて完了 ✨'}</div>
-        <div class="mini">${dn}/${ts.length} 完了</div></div></button>`}).join('')}
-      <button class="gcard new" onclick="newCat()">＋ 新しい分類</button>
-    </div></div></div>`;
+  </div>`;
   msQuote();msClock();msSched();drawWeather();
 }
 
