@@ -633,6 +633,18 @@ main.hasimg .ms-cats button{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .ms-it .dt{min-width:150px;gap:8px}
 .ms-it .dt b{font-size:11.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500}
 .ms-it .dt em{font-style:normal;font-size:9.5px;opacity:.75;white-space:nowrap;font-family:"Zen Kaku Gothic New",sans-serif}
+/* Task・Memoボタンを半分の高さにして上へ・近い予定が3件は見えるように */
+.ms-r{top:max(86px,10.5%);gap:10px;bottom:calc(10% + 140px)}
+.ms-quick button{padding:5px 12px;gap:10px}
+.ms-quick .qi{width:22px;height:22px;font-size:12px}
+.ms-quick b{display:inline;font-size:13.5px;margin-right:8px}
+.ms-quick small{font-size:10px}
+.ms-quick .qp{font-size:15px}
+.ms-sched{min-height:206px}
+@media (max-width:760px){.ms-quick button{padding:6px 10px}}
+/* 天気予報を少し下へ */
+.ms .weather.ms-wx{bottom:4%}
+.ms-r{bottom:calc(4% + 145px)}
 
 </style>
 </head>
