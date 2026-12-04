@@ -55,7 +55,7 @@ const MS_QUOTES=[
 const MS_ORDER=['doing','review','todo','hold','done'];
 const MS_TINTS=['#14264a','#0f1b2d','#1f3a5f','#1d3b34','#3a2a4a','#4a2d24','#2b2a28','#6b5a48'];
 const MS_ACCENTS=['#b6dc4c','#e9c46a','#f4a261','#e07a5f','#8ecae6','#f2a7c3','#c9b8f5','#ffffff'];
-function msSet(){S.settings.ms??={};const m=S.settings.ms;m.tint??=MS_TINTS[0];m.alpha??=.8;m.accent??=MS_ACCENTS[0];return m}
+function msSet(){S.settings.ms??={};const m=S.settings.ms;m.tint??=MS_TINTS[0];if(!m.a2){if(m.alpha==null||m.alpha===.8)m.alpha=.6;m.a2=1}m.accent??=MS_ACCENTS[0];return m}
 const msDayNo=()=>Math.floor(new Date(today()+'T00:00:00Z').getTime()/864e5);
 let msQi=null,msQday=null;
 
@@ -159,7 +159,7 @@ function msPopHTML(){const m=msSet();
   const sw=(k,list)=>`<div class="sw">${list.map(c=>`<button class="${c===m[k]?'on':''}" style="background:${c}" onclick="event.stopPropagation();msSetv('${k}','${c}')"></button>`).join('')}</div>`;
   return `<div class="bgimg" style="margin-top:0;border-top:none;padding-top:4px"><b style="font-size:13px">My space のデザイン</b>
     <div style="font-size:12px;margin-top:8px">斜めの左側の色</div>${sw('tint',MS_TINTS)}
-    <div style="font-size:12px;margin-top:8px">左側の濃さ</div><div class="r" style="gap:6px;margin-top:6px;flex-wrap:wrap">${[[.5,'うすく'],[.65,'ふつう'],[.8,'こく'],[.95,'しっかり']].map(([a,l])=>`<button class="mini-btn ${m.alpha===a?'on':''}" onclick="event.stopPropagation();msSetv('alpha',${a})">${l}</button>`).join('')}</div>
+    <div style="font-size:12px;margin-top:8px">左側の濃さ</div><div class="r" style="gap:6px;margin-top:6px;flex-wrap:wrap">${[[.4,'うすく'],[.6,'ふつう'],[.75,'こく'],[.9,'しっかり']].map(([a,l])=>`<button class="mini-btn ${m.alpha===a?'on':''}" onclick="event.stopPropagation();msSetv('alpha',${a})">${l}</button>`).join('')}</div>
     <div style="font-size:12px;margin-top:8px">アクセントの色</div>${sw('accent',MS_ACCENTS)}
     <div style="font-size:11.5px;color:#888;margin-top:8px;line-height:1.6">下の「背景画像」で画面全体の写真を変えられます。最初はMyWorkspaceのホームと同じ背景です。</div></div>`}
 function msSetv(k,v){msSet()[k]=v;save();const el=$('.ms');if(el)el.style.setProperty({tint:'--tint',alpha:'--ta',accent:'--acc'}[k],v);
