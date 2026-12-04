@@ -24,7 +24,11 @@ rep("return k in I?I[k]:I['*']||null}",
     "return k in I?I[k]:k==='mshome'&&'home' in I?I.home:I['*']||null}")
 rep("const c=S.settings.bg[bgKey()]||'',im=curImg()",
     "const c=S.settings.bg[bgKey()]||(bgKey()==='mshome'&&!(S.settings.bgImg&&'mshome' in S.settings.bgImg)&&S.settings.bg.home)||'',im=curImg()")
-rep("${wx||curImg()?.cat?'':", "${!wx&&route.v==='home'?msPopHTML():''}${wx||curImg()?.cat?'':")
+rep("${wx||curImg()?.cat?'':", "${!wx&&route.v==='home'?msPopHTML():''}${wx?'':")
+# 「背景にする」状態のページでも、背景の色・画像を選べるようにする（選ぶとバナーは「分ける」に戻る）
+rep('(()=>{const im=curImg();return `<div class="bgimg"><b style="font-size:13px">背景画像', '(()=>{const im=curImg()?.cat?null:curImg();return `<div class="bgimg"><b style="font-size:13px">背景画像')
+rep("if(c&&curImg())setImg(null,true);paintBg();}", "if(c&&curImg()?.cat){pobj(bgKey()).blend='';save();render();toggleBgPop(bgKind);return}if(c&&curImg())setImg(null,true);paintBg();}")
+rep("function pickBgImg(){pickImage((src,cv)=>{setImg({src,tone:avgTone(cv),fade:0})}", "function pickBgImg(){pickImage((src,cv)=>{const bc=curImg()?.cat;if(bc)pobj(bgKey()).blend='';setImg({src,tone:avgTone(cv),fade:0},bc);if(bc){save();render();toggleBgPop()}}")
 rep("e.classList.contains('greet')", "e.classList.contains('greet')||e.classList.contains('noen')")
 rep("({home:pHome,today:pToday,memo:pMemo,calendar:pCal,cat:pCat})[route.v]();applyBg();renderWidgets();enify(document.body)}",
     "document.body.classList.toggle('ms-home',route.v==='home');({home:pHome,today:pToday,memo:pMemo,calendar:pCal,cat:pCat,status:pStatus})[route.v]();applyBg();renderWidgets();enify(document.body);msStatusTabs();msFit()}")

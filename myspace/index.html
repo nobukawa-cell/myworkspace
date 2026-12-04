@@ -602,6 +602,16 @@ main.hasimg .ms-cats button{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 }
 @media (max-width:760px){.ms-quick{gap:8px}.ms-quick button{padding:10px;gap:8px}.ms-quick .qi{width:28px;height:28px}.ms-quick .qp{display:none}}
 @media (max-height:720px) and (min-width:761px){.ms-menu button{padding:8px 2px 7px}}
+.ms-clock .t{color:var(--acc)}.ms-clock .t i{opacity:.7}
+/* 近い予定の文字を2pt小さく */
+.ms-it{padding:7px 4px;gap:10px}
+.ms-it .dt{width:42px}
+.ms-it .dt b{font-size:13.5px}
+.ms-it .dt small{font-size:9.5px}
+.ms-it .tx b{font-size:11.5px}
+.ms-it .tx small{font-size:9.5px}
+.ms-it .bar{height:26px}
+.ms-empty{font-size:11.5px}
 
 </style>
 </head>
@@ -842,7 +852,7 @@ function paintBg(){S.settings.bg??={};const m=$('#main'),side=$('#side'),tab=$('
 function avgTone(cv){const t=document.createElement('canvas');t.width=t.height=16;const g=t.getContext('2d');g.drawImage(cv,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const n=d.length/4;return rgb2([r/n,gg/n,b/n])}
 function setImg(v,quiet){S.settings.bgImg??={};const k=bgKey();if(v===undefined)delete S.settings.bgImg[k];else S.settings.bgImg[k]=v;
   if(!quiet){save();paintBg();const kk=bgKind;$('#bgpop')?.remove();toggleBgPop(kk)}}
-function pickBgImg(){pickImage((src,cv)=>{setImg({src,tone:avgTone(cv),fade:0})},1920,.78)}
+function pickBgImg(){pickImage((src,cv)=>{const bc=curImg()?.cat;if(bc)pobj(bgKey()).blend='';setImg({src,tone:avgTone(cv),fade:0},bc);if(bc){save();render();toggleBgPop()}},1920,.78)}
 const HERO_PAGES={today:()=>COVERS[7]};
 function pobj(id){const c=cat(id);if(c)return c;S.settings.pages??={};const P=S.settings.pages;if(!P[id])P[id]={id,cover:HERO_PAGES[id]?.()||COVERS[0]};P[id].id=id;return P[id]}
 function changeCover(id){pickImage(src=>{const o=pobj(id);o.cover=src;delete o.coverPos;save();render()},1920,.8)}
@@ -870,7 +880,7 @@ function toggleBgPop(kind='page'){
       <div class="r" style="margin-top:8px;gap:6px">${[['','分ける'],['fade','なじませる'],['bg','背景にする']].map(([k,l])=>`<button class="mini-btn ${b===k?'on':''}" onclick="event.stopPropagation();setBlend('${k}')">${l}</button>`).join('')}</div>
       <div style="font-size:11.5px;color:#888;margin-top:6px;line-height:1.6">${b==='fade'?'バナーの下の方がふわっと背景に溶けこみます':b==='bg'?'バナーの画像がページ全体の背景になります':'バナーと背景を別々に表示します'}</div>
       ${b==='bg'?`<div style="font-size:12px;margin-top:10px">文字を読みやすく</div><div class="r" style="margin-top:6px;gap:6px">${[[0,'なし'],[.3,'うすく'],[.55,'しっかり']].map(([f,l])=>`<button class="mini-btn ${(c.blendFade||0)===f?'on':''}" onclick="event.stopPropagation();pobj(bgKey()).blendFade=${f};save();paintBg();toggleBgPop();toggleBgPop()">${l}</button>`).join('')}</div>`:''}</div>`})():''}
-    ${!wx&&route.v==='home'?msPopHTML():''}${wx||curImg()?.cat?'':(()=>{const im=curImg();return `<div class="bgimg"><b style="font-size:13px">背景画像</b>
+    ${!wx&&route.v==='home'?msPopHTML():''}${wx?'':(()=>{const im=curImg()?.cat?null:curImg();return `<div class="bgimg"><b style="font-size:13px">背景画像</b>
       ${im?`<div class="thumb" style="background-image:url('${im.src}')"></div>`:''}
       <div class="r" style="flex-wrap:wrap;gap:6px"><button class="mini-btn" onclick="event.stopPropagation();pickBgImg()">🖼 ${im?'画像を変更':'画像を選ぶ'}</button>
       ${im?`<button class="mini-btn" onclick="event.stopPropagation();setImg(null)">外す</button>`:''}</div>
@@ -880,7 +890,7 @@ function toggleBgPop(kind='page'){
 function setBg(c,keep){
   if(bgKind==='wx'){S.settings.wxBg=c;save();applyWx()}
   else{S.settings.bg??={};if(c)S.settings.bg[bgKey()]=c;else delete S.settings.bg[bgKey()];save();
-    if(c&&curImg())setImg(null,true);paintBg();}
+    if(c&&curImg()?.cat){pobj(bgKey()).blend='';save();render();toggleBgPop(bgKind);return}if(c&&curImg())setImg(null,true);paintBg();}
   if(!keep){const k=bgKind;$('#bgpop')?.remove();toggleBgPop(k)}}
 document.addEventListener('click',e=>{const p=$('#bgpop');if(p&&!p.contains(e.target)&&e.target.id!=='bgbtn'&&e.target.id!=='wxbtn')p.remove()});
 
