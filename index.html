@@ -1264,8 +1264,10 @@ function gReturn(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has
   let o={};try{o=JSON.parse(localStorage.getItem('myworkspace.oauth'))||{}}catch(e){}
   history.replaceState(null,'',location.pathname+location.search);
   if(h.get('state')!==o.st)return;
+  const back=o.back&&o.back.startsWith(location.origin+'/')&&o.back!==location.origin+location.pathname?o.back:'';
   if(h.get('access_token')){SY.on=true;SY.tok=h.get('access_token');SY.exp=Date.now()+(+h.get('expires_in')-120)*1000;SY.scope=h.get('scope')||'';saveSY()}
-  else if(h.get('error')){syncState='need';if(!o.silent)syncErr='Googleにログインできませんでした（'+h.get('error')+'）'}}
+  else if(h.get('error')){syncState='need';if(!o.silent)syncErr='Googleにログインできませんでした（'+h.get('error')+'）'}
+  if(back){location.replace(back);return 'away'}}
 async function gfetch(url,opt={}){if(!tokOK())throw Object.assign(Error('auth'),{auth:1});
   const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+SY.tok}});
   if(r.status===401){SY.tok='';saveSY();throw Object.assign(Error('auth'),{auth:1})}
@@ -1310,7 +1312,7 @@ function setSync(st){syncState=st;const b=$('#syncBtn');if(b)b.innerHTML=syncLab
   p.textContent=st==='busy'?'☁ 同期中…':st==='err'?'⚠ 同期できませんでした':'☁ タップして同期';}
 function syncClick(){if(syncState==='err'&&syncErr&&tokOK()){toast(syncErr,6000)}if(tokOK())syncNow();else gAuth(true)}
 function syncOff(){if(!confirm('この端末の同期をやめますか？（データはこの端末とGoogleドライブの両方に残ります）'))return;SY={};saveSY();setSync('');render()}
-function syncBoot(){if(!syncEnabled())return;gReturn();
+function syncBoot(){if(!syncEnabled())return;if(gReturn()==='away')return true;
   if(SY.on&&!tokOK()&&Date.now()-(SY.tryAt||0)>10*60e3){SY.tryAt=Date.now();saveSY();gAuth(false);return true}
   setSync(syncState);if(syncErr)toast(syncErr,6000);if(tokOK())syncNow();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!SY.on)return;

@@ -38,6 +38,9 @@ rep('<div class="page-icon">☀️</div><h1 class="title en" style="font-size:40
 rep("    ${c.icon?`<div class=\"page-icon\" onclick=\"editCat(", "    <div class=\"ptitle\">${c.icon?`<div class=\"page-icon\" onclick=\"editCat(")
 rep("'<div style=\"height:28px\"></div>'}", "''}")
 rep("</h1>\n    <p class=\"lead\">${ts.filter(t=>t.status==='done').length}", "</h1></div>\n    <p class=\"lead\">${ts.filter(t=>t.status==='done').length}")
+# Googleログインは MyWorkspace の登録済みアドレス経由で受け取り、My space に戻ってくる（追加のGoogle設定がいらない）
+rep("localStorage.setItem('myworkspace.oauth',JSON.stringify({st,silent:!interactive}))", "localStorage.setItem('myworkspace.oauth',JSON.stringify({st,silent:!interactive,back:location.origin+location.pathname}))")
+rep("redirect_uri:location.origin+location.pathname", "redirect_uri:location.origin+location.pathname.replace(/myspace\\/(index\\.html)?$/,'')")
 rep('</style>\n</head>', (here / 'myspace.css').read_text(encoding='utf-8') + '\n</style>\n</head>')
 # 同じ名前の関数は後に書いた方が使われる（pHome を差し替え）
 rep('\nfunction $(s){return document.querySelector(s)}', '\n' + (here / 'myspace.js').read_text(encoding='utf-8') + '\nfunction $(s){return document.querySelector(s)}')
