@@ -1463,8 +1463,8 @@ const syncEnabled=()=>GOOGLE_CLIENT_ID&&!GOOGLE_CLIENT_ID.includes('%%')&&locati
 const tokOK=()=>SY.on&&SY.tok&&Date.now()<SY.exp;
 function toast(msg,ms=4000){$('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
 /* Googleのログイン画面へ移動（interactive=false は画面を出さずに確認だけ） */
-function gAuth(interactive){const st=uid();try{localStorage.setItem('myworkspace.oauth',JSON.stringify({st,silent:!interactive}))}catch(e){}
-  const p=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:'token',scope:SCOPE,state:st,include_granted_scopes:'true',prompt:interactive?'select_account':'none'});
+function gAuth(interactive){const st=uid();try{localStorage.setItem('myworkspace.oauth',JSON.stringify({st,silent:!interactive,back:location.origin+location.pathname}))}catch(e){}
+  const p=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:location.origin+location.pathname.replace(/myspace\/(index\.html)?$/,''),response_type:'token',scope:SCOPE,state:st,include_granted_scopes:'true',prompt:interactive?'select_account':'none'});
   if(SY.email)p.set('login_hint',SY.email);
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p}
 /* Googleから戻ってきたとき */
@@ -1472,8 +1472,10 @@ function gReturn(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has
   let o={};try{o=JSON.parse(localStorage.getItem('myworkspace.oauth'))||{}}catch(e){}
   history.replaceState(null,'',location.pathname+location.search);
   if(h.get('state')!==o.st)return;
+  const back=o.back&&o.back.startsWith(location.origin+'/')&&o.back!==location.origin+location.pathname?o.back:'';
   if(h.get('access_token')){SY.on=true;SY.tok=h.get('access_token');SY.exp=Date.now()+(+h.get('expires_in')-120)*1000;SY.scope=h.get('scope')||'';saveSY()}
-  else if(h.get('error')){syncState='need';if(!o.silent)syncErr='Googleにログインできませんでした（'+h.get('error')+'）'}}
+  else if(h.get('error')){syncState='need';if(!o.silent)syncErr='Googleにログインできませんでした（'+h.get('error')+'）'}
+  if(back){location.replace(back);return 'away'}}
 async function gfetch(url,opt={}){if(!tokOK())throw Object.assign(Error('auth'),{auth:1});
   const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+SY.tok}});
   if(r.status===401){SY.tok='';saveSY();throw Object.assign(Error('auth'),{auth:1})}
@@ -1518,7 +1520,7 @@ function setSync(st){syncState=st;const b=$('#syncBtn');if(b)b.innerHTML=syncLab
   p.textContent=st==='busy'?'☁ 同期中…':st==='err'?'⚠ 同期できませんでした':'☁ タップして同期';}
 function syncClick(){if(syncState==='err'&&syncErr&&tokOK()){toast(syncErr,6000)}if(tokOK())syncNow();else gAuth(true)}
 function syncOff(){if(!confirm('この端末の同期をやめますか？（データはこの端末とGoogleドライブの両方に残ります）'))return;SY={};saveSY();setSync('');render()}
-function syncBoot(){if(!syncEnabled())return;gReturn();
+function syncBoot(){if(!syncEnabled())return;if(gReturn()==='away')return true;
   if(SY.on&&!tokOK()&&Date.now()-(SY.tryAt||0)>10*60e3){SY.tryAt=Date.now();saveSY();gAuth(false);return true}
   setSync(syncState);if(syncErr)toast(syncErr,6000);if(tokOK())syncNow();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!SY.on)return;
