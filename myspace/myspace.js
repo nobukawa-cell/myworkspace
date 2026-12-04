@@ -128,8 +128,8 @@ function msSched(){const el=$('#mssched');if(!el)return;const t0=today(),lim=dst
   MS_ITEMS=items.slice(0,12);
   const wd=ds=>ds===t0?'今日':ds===dstr(new Date(Date.now()+864e5))?'明日':'日月火水木金土'[new Date(ds+'T00:00').getDay()];
   el.innerHTML=(MS_ITEMS.length?MS_ITEMS.map((x,i)=>`<button class="ms-it ${x.late?'late':''}" onclick="msOpen(${i})">
-      <span class="dt"><b>${fmtDate(x.d)}</b><small>${x.late?'期限切れ':wd(x.d)}</small></span><span class="bar" style="background:${x.color}"></span>
-      <span class="tx"><b>${esc(x.title)}</b><small>${x.tm?esc(x.tm)+'　':''}${esc(x.sub)}</small></span></button>`).join('')
+      <span class="dt"><b>${fmtDate(x.d)}</b><small>${x.late?'期限切れ':wd(x.d)}</small><em>${esc(x.sub)}</em></span><span class="bar" style="background:${x.color}"></span>
+      <span class="tx"><b>${esc(x.title)}</b>${x.tm?`<small>${esc(x.tm)}</small>`:''}</span></button>`).join('')
     :'<div class="ms-empty">2週間以内の予定はありません</div>')+note}
 function msOpen(i){const x=MS_ITEMS[i];if(!x)return;if(x.task)openTask(x.task);else if(x.link)window.open(x.link,'_blank','noopener')}
 
